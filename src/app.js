@@ -1,15 +1,15 @@
-require('dotenv').config();
-const express = require('express');
+require("dotenv").config();
+const express = require("express");
 
-const articlesRouter   = require('./routes/articles');
-const categoriesRouter = require('./routes/categories');
+const articlesRouter = require("./routes/articles");
+const categoriesRouter = require("./routes/categories");
 
 const app = express();
 
 app.use(express.json());
 
-app.use('/articles',   articlesRouter);
-app.use('/categories', categoriesRouter);
+app.use("/articles", articlesRouter);
+app.use("/", categoriesRouter);
 
 // Arrancar el servidor solo cuando se ejecuta directamente
 if (require.main === module) {

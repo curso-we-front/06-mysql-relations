@@ -1,4 +1,4 @@
-const pool = require('./connection');
+const pool = require("./connection");
 
 async function migrate() {
   const conn = await pool.getConnection();
@@ -15,7 +15,7 @@ async function migrate() {
         created_at TIMESTAMP    NOT NULL DEFAULT CURRENT_TIMESTAMP
       )
     `);
-    console.log('✓ Tabla articles');
+    console.log("✓ Tabla articles");
 
     // -------------------------------------------------------
     // TODO — Tarea 1: crea la tabla categories
@@ -23,12 +23,33 @@ async function migrate() {
     // Columnas: id, name VARCHAR(100) NOT NULL, slug VARCHAR(100) NOT NULL UNIQUE
     // -------------------------------------------------------
 
+    await conn.query(`
+      CREATE TABLE IF NOT EXISTS categories (
+        id         INT AUTO_INCREMENT PRIMARY KEY,
+        name      VARCHAR(100) NOT NULL,
+        slug    VARCHAR(100) NOT NULL UNIQUE
+      )
+    `);
+    console.log("✓ Tabla categories");
+
     // -------------------------------------------------------
     // TODO — Tarea 1: crea la tabla article_categories (N:M)
     //
     // Columnas: article_id, category_id  → clave primaria compuesta
     // Claves foráneas a articles(id) y categories(id) con ON DELETE CASCADE
     // -------------------------------------------------------
+
+    await conn.query(`
+      CREATE TABLE IF NOT EXISTS article_categories (
+        article_id  INT NOT NULL,
+        category_id INT NOT NULL,
+        PRIMARY KEY (article_id, category_id),
+        FOREIGN KEY (article_id) REFERENCES articles (id) ON DELETE CASCADE,
+        FOREIGN KEY (category_id) REFERENCES categories (id) ON DELETE CASCADE
+        
+      )
+    `);
+    console.log("✓ Tabla article_categories");
 
     // -------------------------------------------------------
     // TODO — Tarea 1: crea la tabla comments (1:N con articles)
@@ -39,7 +60,19 @@ async function migrate() {
     //           created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
     // -------------------------------------------------------
 
-    console.log('Migración completada');
+    await conn.query(`
+      CREATE TABLE IF NOT EXISTS comments (
+      id         INT AUTO_INCREMENT PRIMARY KEY,
+      article_id INT NOT NULL,
+      author     VARCHAR(100) NOT NULL,
+      content    TEXT NOT NULL,
+      created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+      FOREIGN KEY (article_id) REFERENCES articles(id) ON DELETE CASCADE
+      )
+    `);
+    console.log("✓ Tabla comments");
+
+    console.log("Migración completada");
   } finally {
     conn.release();
     await pool.end();
@@ -47,6 +80,6 @@ async function migrate() {
 }
 
 migrate().catch((err) => {
-  console.error('Error en migración:', err.message);
+  console.error("Error en migración:", err.message);
   process.exit(1);
 });
