@@ -1,4 +1,4 @@
-const queries = require('../db/queries');
+const queries = require("../db/queries");
 
 // ─── TODO — Tarea 3: implementa los controladores de comentarios ──────────────
 
@@ -9,7 +9,12 @@ const queries = require('../db/queries');
  */
 async function index(req, res) {
   // TODO
-  res.status(501).json({ error: 'No implementado' });
+
+  const commentsArticles = await queries.findArticleWithComments(req.params.id);
+  if (!commentsArticles) {
+    return res.status(404).json({ error: "No existe el articulo" });
+  }
+  return res.status(200).json(commentsArticles.comments);
 }
 
 /**
@@ -21,8 +26,27 @@ async function index(req, res) {
  * Respuesta exitosa → 201 con el comentario creado.
  */
 async function store(req, res) {
-  // TODO
-  res.status(501).json({ error: 'No implementado' });
+  try {
+    const { author, content } = req.body;
+
+    if (!author || !content) {
+      return res
+        .status(400)
+        .json({ error: "author y content son obligatorios" });
+    }
+
+    const comment = await queries.addComment(req.params.id, {
+      author,
+      content,
+    });
+
+    return res.status(201).json(comment);
+  } catch (error) {
+    if (error.message === "El articulo no existe") {
+      return res.status(404).json({ error: error.message });
+    }
+    return res.status(500).json({ error: "Error interno del servidor" });
+  }
 }
 
 module.exports = { index, store };
