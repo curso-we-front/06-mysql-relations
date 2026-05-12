@@ -1,4 +1,5 @@
-const { Router } = require('express');
+const { Router } = require("express");
+const categoriesCtrl = require("../controllers/categories");
 
 const router = Router();
 
@@ -8,5 +9,7 @@ const router = Router();
 //
 // Pista: necesitarás un controlador (puedes crearlo en src/controllers/)
 //        y una query que haga SELECT * FROM categories
+
+router.get("/", categoriesCtrl.index);
 
 module.exports = router;
