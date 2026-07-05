@@ -1,12 +1,8 @@
-const { Router } = require('express');
+const { Router } = require("express")
+const categoriesRouter = require("../controllers/categories")
 
-const router = Router();
+const router = Router()
 
-// ─── TODO — Tarea 3: implementa las rutas de categorías ──────────────────────
-//
-// GET /categories  → devuelve la lista de categorías
-//
-// Pista: necesitarás un controlador (puedes crearlo en src/controllers/)
-//        y una query que haga SELECT * FROM categories
+router.get("/", categoriesRouter.index)
 
-module.exports = router;
+module.exports = router

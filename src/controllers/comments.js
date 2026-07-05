@@ -1,28 +1,26 @@
-const queries = require('../db/queries');
+const queries = require("../db/queries")
 
-// ─── TODO — Tarea 3: implementa los controladores de comentarios ──────────────
-
-/**
- * GET /articles/:id/comments
- * Devuelve los comentarios de un artículo.
- * Si el artículo no existe → 404.
- */
 async function index(req, res) {
-  // TODO
-  res.status(501).json({ error: 'No implementado' });
+  const id = Number(req.params.id)
+  const articleComments = await queries.findArticleWithComments(id)
+  if (!articleComments) {
+    return res.status(404).json({ error: "Artículo no encontrado" })
+  }
+  return res.status(200).json(articleComments.comments)
 }
 
-/**
- * POST /articles/:id/comments
- * Crea un comentario en el artículo indicado.
- * Body esperado: { author, content }
- * Si falta author o content → 400.
- * Si el artículo no existe → 404.
- * Respuesta exitosa → 201 con el comentario creado.
- */
 async function store(req, res) {
-  // TODO
-  res.status(501).json({ error: 'No implementado' });
+  const { author, content } = req.body
+  const id = Number(req.params.id)
+  if (!author || !content) {
+    return res.status(400).json({ error: "El autor y el contenido deben ser rellenados" })
+  }
+  try {
+    const articleComment = await queries.addComment(id, { author, content })
+    return res.status(201).json(articleComment)
+  } catch (error) {
+    return res.status(404).json({ error: error.message })
+  }
 }
 
-module.exports = { index, store };
+module.exports = { index, store }
